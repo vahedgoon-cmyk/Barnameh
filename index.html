@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#f7f7f5">
+<title>برنامه روز من</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#202321;--muted:#777e79;--line:#e7e9e5;--accent:#28785e;--soft:#eaf3ee;--danger:#b64747}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Noto Sans Arabic",sans-serif;font-size:15px}
+main{max-width:680px;margin:auto;padding:18px 14px 38px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.top h1{font-size:21px;margin:0}.today{font-size:12px;color:var(--muted);margin-top:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}
+h2{font-size:16px;margin:0 0 13px}.tabs{display:flex;gap:7px;margin:10px 0 14px}.tab{flex:1;border:1px solid var(--line);background:white;border-radius:11px;padding:10px 4px;color:var(--muted);font:inherit}.tab.active{background:var(--soft);border-color:#c8dfd1;color:var(--accent);font-weight:bold}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;color:var(--ink);min-height:44px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:11px;padding:12px 15px;font:inherit;background:var(--accent);color:white;cursor:pointer}.btn.secondary{background:var(--soft);color:var(--accent)}.btn.small{padding:7px 10px;font-size:12px}.full{width:100%;margin-top:13px}
+.list{display:flex;flex-direction:column;gap:9px}.item{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;justify-content:space-between;gap:8px;align-items:center}.item.done .name{text-decoration:line-through;color:var(--muted)}.name{font-weight:bold}.sub{font-size:12px;color:var(--muted);margin-top:5px}.actions{display:flex;gap:6px;align-items:center;flex-shrink:0}.iconbtn{border:1px solid var(--line);background:white;border-radius:8px;padding:7px 8px;color:var(--muted);font:inherit}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}.statbox{background:#fafbf9;border:1px solid var(--line);border-radius:12px;padding:12px}.statbox b{display:block;font-size:19px;margin-top:6px}.statbox span{font-size:12px;color:var(--muted)}
+.reportrow{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.reportrow:last-child{border:0}
+.empty{text-align:center;color:var(--muted);padding:22px 5px;font-size:13px}
+.datebar{display:flex;align-items:center;gap:8px}.datebar input{flex:1}.foot{font-size:11px;color:var(--muted);text-align:center;margin-top:20px}
+.hidden{display:none!important}.days{display:flex;gap:6px;flex-wrap:wrap}.days label{display:flex;align-items:center;gap:4px;margin:4px 0;background:#fafbf9;border:1px solid var(--line);padding:6px 8px;border-radius:8px}.days input{width:auto;min-height:0}
+.hidden{display:none!important}.calday{border:1px solid var(--line);background:#fff;border-radius:8px;padding:10px 2px;font:inherit}.calday.selected{background:var(--accent);color:white}.calday.muted{opacity:.3}.weekday{font-size:11px;text-align:center;color:var(--muted);padding:5px 0}
+</style>
+</head>
+<body>
+<main>
+ <header class="top"><div><h1>برنامه روز من</h1><div class="today" id="today"></div></div><button class="btn secondary small" id="notify">یادآوری‌ها</button></header>
+ <div class="tabs"><button class="tab active" data-tab="daily">کارهای روز</button><button class="tab" data-tab="reports">گزارش‌ها</button></div>
+ <section id="daily">
+  <div class="card">
+   <h2 id="formTitle">ثبت فعالیت</h2>
+   <label>عنوان فعالیت</label><input id="activity" placeholder="مثلاً خیاطی، ورزش، مطالعه">
+   <label>تاریخ (شمسی)</label><div class="datebar"><button class="iconbtn" id="prevDay">‹</button><button class="iconbtn" id="dateDisplay" style="flex:1">انتخاب تاریخ شمسی</button><button class="iconbtn" id="nextDay">›</button><input id="date" type="hidden"></div>
+   <label>نوع برنامه‌ریزی</label><select id="repeatType"><option value="once">فقط همین تاریخ (یک‌بار)</option><option value="daily">هر روز</option><option value="weekly">روزهای انتخابی هفته</option></select>
+   <div id="weekdayBox" class="hidden"><label>روزهای تکرار</label><div class="days"><label><input type="checkbox" value="6">شنبه</label><label><input type="checkbox" value="0">یکشنبه</label><label><input type="checkbox" value="1">دوشنبه</label><label><input type="checkbox" value="2">سه‌شنبه</label><label><input type="checkbox" value="3">چهارشنبه</label><label><input type="checkbox" value="4">پنجشنبه</label><label><input type="checkbox" value="5">جمعه</label></div></div>
+   <div class="grid">
+    <div><label>ساعت شروع</label><input id="start" type="time" value="08:00"></div>
+    <div><label>ساعت پایان</label><input id="end" type="time" value="09:00"></div>
+   </div>
+   <div class="grid"><div><label>ساعت یادآوری</label><input id="remindAt" type="time" value="08:00"></div><div><label>اعلان</label><select id="remindOn"><option value="yes">فعال</option><option value="no">غیرفعال</option></select></div></div>
+   <button class="btn full" id="save">افزودن فعالیت</button>
+   <button class="btn secondary full hidden" id="cancelEdit">لغو ویرایش</button>
+  </div>
+  <div class="card">
+   <h2 id="dayHeading">فعالیت‌های امروز</h2>
+   <div class="stat"><div class="statbox"><span>مجموع زمان فعالیت‌ها</span><b id="dayTotal">۰ دقیقه</b></div><div class="statbox"><span>تعداد فعالیت‌ها</span><b id="dayCount">۰</b></div></div>
+   <div class="list" id="entries" style="margin-top:13px"></div>
+  </div>
+  <div class="card"><h2>جمع زمان هر فعالیت در این روز</h2><div id="groups"></div></div>
+ </section>
+ <section id="reports" class="hidden">
+  <div class="card">
+   <h2>گزارش زمان فعالیت‌ها</h2>
+   <div class="tabs"><button class="tab active" data-period="day">روزانه</button><button class="tab" data-period="week">هفتگی</button><button class="tab" data-period="month">ماهانه</button></div>
+   <label>تاریخ مبنای گزارش (شمسی)</label><button class="iconbtn" id="reportDateDisplay" style="width:100%;text-align:right">انتخاب تاریخ شمسی</button><input id="reportDate" type="hidden">
+   <div class="stat" style="margin-top:12px"><div class="statbox"><span>مجموع زمان</span><b id="reportTotal">۰ دقیقه</b></div><div class="statbox"><span>تعداد نوبت‌ها</span><b id="reportCount">۰</b></div></div>
+   <div id="reportRows" style="margin-top:12px"></div>
+  </div>
+ </section>
+ <div class="card hidden" id="jalaliPicker" style="position:fixed;z-index:5;left:12px;right:12px;bottom:18px;max-width:650px;margin:auto;box-shadow:0 8px 40px #0002">
+  <div class="datebar"><button class="iconbtn" id="monthPrev">‹</button><b id="monthLabel" style="flex:1;text-align:center"></b><button class="iconbtn" id="monthNext">›</button><button class="iconbtn" id="closePicker">✕</button></div>
+  <div id="calendarGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px"></div>
+ </div>
+ <div class="foot">اطلاعات فقط روی همین گوشی و در حافظه همین برنامه ذخیره می‌شود.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fa=n=>new Intl.NumberFormat('fa-IR').format(n);
+const pad=n=>String(n).padStart(2,'0');
+function g2j(gy,gm,gd){let gdm=[0,31,59,90,120,151,181,212,243,273,304,334],gy2=gm>2?gy+1:gy;let days=355666+365*gy+Math.floor((gy2+3)/4)-Math.floor((gy2+99)/100)+Math.floor((gy2+399)/400)+gd+gdm[gm-1];let jy=-1595+33*Math.floor(days/12053);days%=12053;jy+=4*Math.floor(days/1461);days%=1461;if(days>365){jy+=Math.floor((days-1)/365);days=(days-1)%365}let jm=days<186?1+Math.floor(days/31):7+Math.floor((days-186)/30);let jd=1+(days<186?days%31:(days-186)%30);return [jy,jm,jd]}
+function j2g(jy,jm,jd){jy+=1595;let days=-355668+365*jy+Math.floor(jy/33)*8+Math.floor(((jy%33)+3)/4)+jd+(jm<7?(jm-1)*31:(jm-7)*30+186);let gy=400*Math.floor(days/146097);days%=146097;let leap=true;if(days>=36525){days--;gy+=100*Math.floor(days/36524);days%=36524;if(days>=365)days++ ;else leap=false}gy+=4*Math.floor(days/1461);days%=1461;if(days>=366){leap=false;days--;gy+=Math.floor(days/365);days%=365}let sal=[0,31,(leap?29:28),31,30,31,30,31,31,30,31,30,31],gm=1;for(;gm<=12&&days>=sal[gm];gm++)days-=sal[gm];return [gy,gm,days+1]}
+function todayISO(){let d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
+function isoToJ(iso){let [y,m,d]=iso.split('-').map(Number);return g2j(y,m,d)}
+function jText(iso){let [y,m,d]=isoToJ(iso);return `${fa(d)} ${['','فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'][m]} ${fa(y)}`}
+function jParts(iso){return isoToJ(iso)}
+function shiftISO(iso,n){let d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
+function mins(e){let [sh,sm]=e.start.split(':').map(Number),[eh,em]=e.end.split(':').map(Number);let x=eh*60+em-(sh*60+sm);return x<0?x+1440:x}
+function duration(m){let h=Math.floor(m/60),r=m%60;return h?`${fa(h)} ساعت و ${fa(r)} دقیقه`:`${fa(r)} دقیقه`}
+let entries=JSON.parse(localStorage.getItem('barname_entries')||'[]'), editing=null, period='day';
+function saveData(){localStorage.setItem('barname_entries',JSON.stringify(entries))}
+function dayEntries(iso){return entries.filter(e=>e.date===iso).sort((a,b)=>a.start.localeCompare(b.start))}
+function sum(list){return list.reduce((s,e)=>s+mins(e),0)}
+function renderDay(){let iso=$('date').value||todayISO(),list=dayEntries(iso);$('today').textContent='امروز: '+jText(todayISO());$('dayHeading').textContent='فعالیت‌های '+jText(iso);$('dayTotal').textContent=duration(sum(list));$('dayCount').textContent=fa(list.length);$('entries').innerHTML='';if(!list.length)$('entries').innerHTML='<div class="empty">برای این روز هنوز فعالیتی ثبت نشده است.</div>';
+list.forEach(e=>{let div=document.createElement('div');div.className='item'+(e.done?' done':'');div.innerHTML=`<div><div class="name"></div><div class="sub">${e.start} تا ${e.end} · ${duration(mins(e))}</div></div><div class="actions"><button class="iconbtn" data-act="done">${e.done?'✓':'○'}</button><button class="iconbtn" data-act="edit">ویرایش</button><button class="iconbtn" data-act="del">حذف</button></div>`;div.querySelector('.name').textContent=e.name;div.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.act==='done'){e.done=!e.done;saveData();render()}if(b.dataset.act==='del'){if(confirm('این فعالیت حذف شود؟')){entries=entries.filter(x=>x.id!==e.id);saveData();render()}}if(b.dataset.act==='edit'){editing=e.id;$('activity').value=e.name;$('date').value=e.date;$('start').value=e.start;$('end').value=e.end;$('save').textContent='ذخیره تغییرات';$('formTitle').textContent='ویرایش فعالیت';$('cancelEdit').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'})}});$('entries').appendChild(div)});
+let map={};list.forEach(e=>map[e.name]=(map[e.name]||0)+mins(e));$('groups').innerHTML='';Object.entries(map).sort((a,b)=>b[1]-a[1]).forEach(([name,total])=>{let row=document.createElement('div');row.className='reportrow';let a=document.createElement('span'),b=document.createElement('b');a.textContent=name;b.textContent=duration(total);row.append(a,b);$('groups').appendChild(row)});if(!Object.keys(map).length)$('groups').innerHTML='<div class="empty">هنوز اطلاعاتی برای نمایش نیست.</div>'}
+function inPeriod(e,base){if(period==='day')return e.date===base;let [y,m]=jParts(base),[ey,em]=jParts(e.date);if(period==='month')return y===ey&&m===em;let baseDate=new Date(base+'T12:00:00'), dow=(baseDate.getDay()+1)%7; // Saturday=0
+let start=shiftISO(base,-dow),end=shiftISO(start,6);return e.date>=start&&e.date<=end}
+function renderReport(){let base=$('reportDate').value||todayISO(),list=entries.filter(e=>inPeriod(e,base));$('reportTotal').textContent=duration(sum(list));$('reportCount').textContent=fa(list.length);let map={};list.forEach(e=>map[e.name]=(map[e.name]||0)+mins(e));$('reportRows').innerHTML='';Object.entries(map).sort((a,b)=>b[1]-a[1]).forEach(([n,v])=>{let row=document.createElement('div');row.className='reportrow';let a=document.createElement('span'),b=document.createElement('b');a.textContent=n;b.textContent=duration(v);row.append(a,b);$('reportRows').appendChild(row)});if(!list.length)$('reportRows').innerHTML='<div class="empty">در این بازه فعالیتی ثبت نشده است.</div>'}
+function render(){renderDay();renderReport()}
+$('save').onclick=()=>{let name=$('activity').value.trim(),date=$('date').value,start=$('start').value,end=$('end').value;if(!name||!date||!start||!end){alert('لطفاً عنوان، تاریخ و ساعت شروع و پایان را وارد کن.');return}if(start===end){alert('ساعت شروع و پایان نباید یکسان باشد.');return}if(editing){let e=entries.find(x=>x.id===editing);Object.assign(e,{name,date,start,end});editing=null}else entries.push({id:Date.now().toString()+Math.random(),name,date,start,end,done:false});saveData();$('activity').value='';$('save').textContent='افزودن فعالیت';$('formTitle').textContent='ثبت فعالیت';$('cancelEdit').classList.add('hidden');render()};
+$('cancelEdit').onclick=()=>{editing=null;$('activity').value='';$('save').textContent='افزودن فعالیت';$('formTitle').textContent='ثبت فعالیت';$('cancelEdit').classList.add('hidden')};
+$('date').onchange=()=>{updateDateDisplays();renderDay()};$('reportDate').onchange=()=>{updateDateDisplays();renderReport()};
+$('prevDay').onclick=()=>{$('date').value=shiftISO($('date').value,-1);updateDateDisplays();renderDay()};$('nextDay').onclick=()=>{$('date').value=shiftISO($('date').value,1);updateDateDisplays();renderDay()};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));$('daily').classList.toggle('hidden',b.dataset.tab!=='daily');$('reports').classList.toggle('hidden',b.dataset.tab!=='reports')});
+document.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{period=b.dataset.period;document.querySelectorAll('[data-period]').forEach(x=>x.classList.toggle('active',x===b));renderReport()});
+// اعلان‌ها فقط از پل بومی اندروید مدیریت می‌شوند؛ API مرورگر file:// استفاده نمی‌شود.
+
+let pickerTarget='date', pickerYear=0, pickerMonth=0;
+const monthNames=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+function openPicker(target){pickerTarget=target;let parts=jParts($(target).value||todayISO());pickerYear=parts[0];pickerMonth=parts[1];drawPicker();$('jalaliPicker').classList.remove('hidden')}
+function drawPicker(){ $('monthLabel').textContent=monthNames[pickerMonth-1]+' '+fa(pickerYear);let first=j2g(pickerYear,pickerMonth,1),firstDate=new Date(first[0],first[1]-1,first[2],12),offset=(firstDate.getDay()+1)%7;let days=pickerMonth<=6?31:(pickerMonth<=11?30:((new Date(...j2g(pickerYear+1,1,1),12)-new Date(...j2g(pickerYear,1,1),12))/86400000-336));let grid=$('calendarGrid');grid.innerHTML='';['ش','ی','د','س','چ','پ','ج'].forEach(x=>{let d=document.createElement('div');d.className='weekday';d.textContent=x;grid.appendChild(d)});for(let i=0;i<offset;i++){let d=document.createElement('div');grid.appendChild(d)}for(let day=1;day<=days;day++){let b=document.createElement('button');b.className='calday';b.textContent=fa(day);let g=j2g(pickerYear,pickerMonth,day),iso=`${g[0]}-${pad(g[1])}-${pad(g[2])}`;if(iso===$(pickerTarget).value)b.classList.add('selected');b.onclick=()=>{$(pickerTarget).value=iso;updateDateDisplays();$('jalaliPicker').classList.add('hidden');if(pickerTarget==='date')renderDay();else renderReport()};grid.appendChild(b)}}
+function updateDateDisplays(){$('dateDisplay').textContent=jText($('date').value);$('reportDateDisplay').textContent=jText($('reportDate').value)}
+$('dateDisplay').onclick=()=>openPicker('date');$('reportDateDisplay').onclick=()=>openPicker('reportDate');$('closePicker').onclick=()=>$('jalaliPicker').classList.add('hidden');
+$('monthPrev').onclick=()=>{pickerMonth--;if(pickerMonth<1){pickerMonth=12;pickerYear--}drawPicker()};
+$('monthNext').onclick=()=>{pickerMonth++;if(pickerMonth>12){pickerMonth=1;pickerYear++}drawPicker()};
+$('date').value=todayISO();$('reportDate').value=todayISO();updateDateDisplays();render();
+
+
+
+// نسخه تکمیلی: فعالیت‌های تکرارشونده و اعلان بومی اندروید
+let templates=JSON.parse(localStorage.getItem('barname_templates')||'[]');
+let occurrenceDone=JSON.parse(localStorage.getItem('barname_occurrence_done')||'{}');
+let editingTemplate=null;
+function saveTemplates(){localStorage.setItem('barname_templates',JSON.stringify(templates));localStorage.setItem('barname_occurrence_done',JSON.stringify(occurrenceDone));}
+$('repeatType').onchange=()=>{$('weekdayBox').classList.toggle('hidden',$('repeatType').value!=='weekly')};
+function taskForDay(iso){let out=dayEntries(iso).map(e=>({...e,kind:'once'}));templates.forEach(t=>{if(iso<t.date)return;let d=new Date(iso+'T12:00:00').getDay();if(t.repeat==='daily'||(t.repeat==='weekly'&&t.days.includes(d))){let id=t.id+'@'+iso;out.push({id,name:t.name,date:iso,start:t.start,end:t.end,done:!!occurrenceDone[id],kind:'template',templateId:t.id});}});return out.sort((a,b)=>a.start.localeCompare(b.start));}
+function allReportEntries(base){let out=entries.filter(e=>inPeriod(e,base));let [y,m]=jParts(base);let first=period==='day'?base:(period==='month'?`${y}-${m}`:null);let start=base,end=base;if(period==='week'){let d=new Date(base+'T12:00:00'),off=(d.getDay()+1)%7;start=shiftISO(base,-off);end=shiftISO(start,6)}else if(period==='month'){let g=j2g(y,m,1);start=`${g[0]}-${pad(g[1])}-${pad(g[2])}`;let next=m===12?j2g(y+1,1,1):j2g(y,m+1,1);let nd=new Date(next[0],next[1]-1,next[2],12);nd.setDate(nd.getDate()-1);end=`${nd.getFullYear()}-${pad(nd.getMonth()+1)}-${pad(nd.getDate())}`;}
+ templates.forEach(t=>{let from=t.date>start?t.date:start;for(let d=from;d<=end;d=shiftISO(d,1)){let wd=new Date(d+'T12:00:00').getDay();if(t.repeat==='daily'||(t.repeat==='weekly'&&t.days.includes(wd)))out.push({id:t.id+'@'+d,name:t.name,date:d,start:t.start,end:t.end,done:!!occurrenceDone[t.id+'@'+d]});}});return out;}
+function scheduleTemplate(t){if(!window.AndroidReminders||!t.remindOn){if(window.AndroidReminders)AndroidReminders.cancel(t.id);return;}let [hh,mm]=t.remindAt.split(':').map(Number),base=t.date;let candidate=new Date(base+'T00:00:00');candidate.setHours(hh,mm,0,0);let now=new Date();if(t.repeat==='daily'){if(candidate<=now)candidate.setDate(candidate.getDate()+1);}else if(t.repeat==='weekly'){for(let i=0;i<8;i++){if(t.days.includes(candidate.getDay())&&candidate>now)break;candidate.setDate(candidate.getDate()+1);}}else if(candidate<=now){AndroidReminders.cancel(t.id);return;}let repeat=t.repeat==='daily'?'daily':(t.repeat==='weekly'?t.days.join(','):'once');AndroidReminders.schedule(t.id,t.name,candidate.getTime(),repeat);}
+function scheduleOne(e){if(!window.AndroidReminders)return;if(e.remindOn){let [hh,mm]=e.remindAt.split(':').map(Number),d=new Date(e.date+'T00:00:00');d.setHours(hh,mm,0,0);if(d>new Date())AndroidReminders.schedule(e.id,e.name,d.getTime(),'once');else AndroidReminders.cancel(e.id);}else AndroidReminders.cancel(e.id);}
+function renderDay(){let iso=$('date').value||todayISO(),list=taskForDay(iso);$('today').textContent='امروز: '+jText(todayISO());$('dayHeading').textContent='فعالیت‌های '+jText(iso);$('dayTotal').textContent=duration(sum(list));$('dayCount').textContent=fa(list.length);$('entries').innerHTML='';if(!list.length)$('entries').innerHTML='<div class="empty">برای این روز هنوز فعالیتی ثبت نشده است.</div>';
+ list.forEach(e=>{let div=document.createElement('div');div.className='item'+(e.done?' done':'');div.innerHTML=`<div><div class="name"></div><div class="sub">${e.start} تا ${e.end} · ${duration(mins(e))}${e.kind==='template'?' · تکرارشونده':''}</div></div><div class="actions"><button class="iconbtn" data-act="done">${e.done?'✓':'○'}</button><button class="iconbtn" data-act="edit">ویرایش</button><button class="iconbtn" data-act="del">حذف</button></div>`;div.querySelector('.name').textContent=e.name;div.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.act==='done'){if(e.kind==='template')occurrenceDone[e.id]=!e.done;else e.done=!e.done;saveData();saveTemplates();render()}if(b.dataset.act==='del'){if(confirm('این فعالیت حذف شود؟')){if(e.kind==='template'){templates=templates.filter(t=>t.id!==e.templateId);AndroidReminders&&AndroidReminders.cancel(e.templateId);saveTemplates()}else{entries=entries.filter(x=>x.id!==e.id);AndroidReminders&&AndroidReminders.cancel(e.id);saveData()}render()}}if(b.dataset.act==='edit'){if(e.kind==='template'){let t=templates.find(x=>x.id===e.templateId);editingTemplate=t.id;$('repeatType').value=t.repeat;$('weekdayBox').classList.toggle('hidden',t.repeat!=='weekly');document.querySelectorAll('#weekdayBox input').forEach(x=>x.checked=t.days.includes(Number(x.value)));$('remindAt').value=t.remindAt;$('remindOn').value=t.remindOn?'yes':'no';$('date').value=t.date;}else{editing=e.id;$('repeatType').value='once';$('remindAt').value=e.remindAt||e.start;$('remindOn').value=e.remindOn===false?'no':'yes';$('date').value=e.date;} $('activity').value=e.name;$('start').value=e.start;$('end').value=e.end;$('save').textContent='ذخیره تغییرات';$('formTitle').textContent='ویرایش فعالیت';$('cancelEdit').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'})}});$('entries').appendChild(div)});
+ let map={};list.forEach(e=>map[e.name]=(map[e.name]||0)+mins(e));$('groups').innerHTML='';Object.entries(map).sort((a,b)=>b[1]-a[1]).forEach(([name,total])=>{let row=document.createElement('div');row.className='reportrow';let a=document.createElement('span'),b=document.createElement('b');a.textContent=name;b.textContent=duration(total);row.append(a,b);$('groups').appendChild(row)});if(!Object.keys(map).length)$('groups').innerHTML='<div class="empty">هنوز اطلاعاتی برای نمایش نیست.</div>'}
+function renderReport(){let base=$('reportDate').value||todayISO(),list=allReportEntries(base);$('reportTotal').textContent=duration(sum(list));$('reportCount').textContent=fa(list.length);let map={};list.forEach(e=>map[e.name]=(map[e.name]||0)+mins(e));$('reportRows').innerHTML='';Object.entries(map).sort((a,b)=>b[1]-a[1]).forEach(([n,v])=>{let row=document.createElement('div');row.className='reportrow';let a=document.createElement('span'),b=document.createElement('b');a.textContent=n;b.textContent=duration(v);row.append(a,b);$('reportRows').appendChild(row)});if(!list.length)$('reportRows').innerHTML='<div class="empty">در این بازه فعالیتی ثبت نشده است.</div>'}
+$('save').onclick=()=>{let name=$('activity').value.trim(),date=$('date').value,start=$('start').value,end=$('end').value,repeat=$('repeatType').value,remindAt=$('remindAt').value,remindOn=$('remindOn').value==='yes';if(!name||!date||!start||!end||!remindAt){alert('لطفاً عنوان، تاریخ و ساعت‌ها را کامل وارد کن.');return}if(start===end){alert('ساعت شروع و پایان نباید یکسان باشد.');return}let days=[...document.querySelectorAll('#weekdayBox input:checked')].map(x=>Number(x.value));if(repeat==='weekly'&&!days.length){alert('حداقل یک روز هفته را انتخاب کن.');return}if(remindOn&&window.AndroidReminders)AndroidReminders.requestPermission();if(repeat!=='once'){if(editing){entries=entries.filter(x=>x.id!==editing);AndroidReminders&&AndroidReminders.cancel(editing);editing=null;}let t={id:editingTemplate||('tpl_'+Date.now()+Math.random().toString(16).slice(2)),name,date,start,end,repeat,days,remindAt,remindOn};if(editingTemplate){templates=templates.filter(x=>x.id!==editingTemplate);AndroidReminders&&AndroidReminders.cancel(editingTemplate)}templates.push(t);scheduleTemplate(t);saveTemplates();editingTemplate=null;}else{let e;if(editingTemplate){templates=templates.filter(x=>x.id!==editingTemplate);AndroidReminders&&AndroidReminders.cancel(editingTemplate);editingTemplate=null;}if(editing){e=entries.find(x=>x.id===editing);Object.assign(e,{name,date,start,end,remindAt,remindOn});editing=null;}else{e={id:'one_'+Date.now()+Math.random().toString(16).slice(2),name,date,start,end,done:false,remindAt,remindOn};entries.push(e)}scheduleOne(e);saveData();saveTemplates();} $('activity').value='';$('save').textContent='افزودن فعالیت';$('formTitle').textContent='ثبت فعالیت';$('cancelEdit').classList.add('hidden');render()};
+$('cancelEdit').onclick=()=>{editing=null;editingTemplate=null;$('activity').value='';$('save').textContent='افزودن فعالیت';$('formTitle').textContent='ثبت فعالیت';$('cancelEdit').classList.add('hidden')};
+$('notify').onclick=()=>{if(window.AndroidReminders){AndroidReminders.requestPermission();alert('برای دریافت اعلان، اجازه نمایش اعلان برنامه را در پنجره اندروید تأیید کن.');}else alert('اعلان بومی فقط در نسخه نصب‌شده اندروید فعال است.');};
+window.onNativeNotificationPermission=granted=>{if(!granted)alert('اجازه اعلان داده نشد. از تنظیمات گوشی، اعلان‌های برنامه روز من را فعال کن.');};
+render();
+
+</script>
+</body></html>
